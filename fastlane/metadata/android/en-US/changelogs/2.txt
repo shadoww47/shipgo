@@ -1,0 +1,1 @@
+First public release: push-files wizard, GitHub/GitLab/Bitbucket, SSH keys, biometric lock, widget and notifications.Explore: commit history, branch switcher, issues and PR list, file browser and editor.

@@ -1,0 +1,29 @@
+# DRAFT recipe for https://gitlab.com/fdroid/fdroiddata (metadata/com.reyanshraw.shipgo.yml).
+# Review against F-Droid's current inclusion policy before submitting a merge request.
+Categories:
+  - Development
+  - System
+License: MIT
+AuthorName: Shadoww47
+WebSite: https://github.com/Shadoww47/shipgo
+SourceCode: https://github.com/Shadoww47/shipgo
+IssueTracker: https://github.com/Shadoww47/shipgo/issues
+Changelog: https://github.com/Shadoww47/shipgo/blob/HEAD/CHANGELOG.md
+
+AutoName: ShipGo
+
+RepoType: git
+Repo: https://github.com/Shadoww47/shipgo.git
+
+Builds:
+  - versionName: 1.1.0
+    versionCode: 2
+    commit: v1.1.0
+    subdir: android/app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 1.1.0
+CurrentVersionCode: 2

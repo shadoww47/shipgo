@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shipgo: Git without the footguns</title>
+<meta name="description" content="shipgo scans for secrets, protects main, backs up before every rewrite and ships releases in one command. One bash script, free and open source. Built for you, your CI and your coding agent.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314b8a6'/%3E%3Cpath d='M7 16.2 25 7l-5.2 18-4.1-6.3z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#fff;--soft:#f5f8f8;--tx:#10201f;--mu:#52625f;--line:#dbe5e3;--ac:#0d9488;--ac2:#f97316;--code:#0f1c1b;--codetx:#d8f3ef;--ok:#15803d;--er:#b91c1c;--sans:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1413;--soft:#111d1c;--tx:#e8f4f2;--mu:#9bb0ad;--line:#1f3331;--ac:#2dd4bf;--code:#07100f;--ok:#4ade80;--er:#f87171}}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--tx);font:17px/1.65 var(--sans)}a{color:var(--ac)}
+.skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--bg);padding:8px;z-index:99}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1120px;margin:auto;padding:0 20px;height:60px;display:flex;align-items:center;gap:22px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:800;color:var(--tx);text-decoration:none}.logo svg{width:26px;height:26px}.logo small{font-weight:500;color:var(--mu);font-size:13px}
+.bar nav{display:flex;gap:18px;margin-left:auto;align-items:center}.bar nav a{color:var(--mu);text-decoration:none;font-size:15px}.bar nav a:hover{color:var(--tx)}
+@media(max-width:700px){.bar nav a:not(.gh){display:none}.logo small{display:none}}
+.btn{display:inline-block;padding:11px 20px;border-radius:10px;font:600 15px var(--sans);text-decoration:none;border:1px solid var(--line);background:var(--bg);color:var(--tx);cursor:pointer}
+.btn.p{background:var(--ac);border-color:var(--ac);color:#fff}.btn:hover{filter:brightness(.96)}
+.wrap{max-width:1120px;margin:auto;padding:0 20px;display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:48px}
+@media(max-width:1020px){.wrap{display:block}.toc{display:none}}
+.toc{position:sticky;top:84px;align-self:start;font-size:14px;padding-top:70px}.toc b{display:block;color:var(--mu);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.toc a{display:block;color:var(--mu);text-decoration:none;padding:4px 0 4px 12px;border-left:2px solid var(--line)}.toc a.on{color:var(--tx);border-color:var(--ac);font-weight:600}
+main{min-width:0}section{padding:64px 0 8px}.hero{padding:72px 0 8px}
+.eyebrow{color:var(--ac2);font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(38px,6vw,60px);line-height:1.06;letter-spacing:-.03em;margin:12px 0 16px}h1 em{font-style:normal;color:var(--ac)}
+h2{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.02em;line-height:1.15;margin:6px 0 12px}h3{font-size:18px;margin:0 0 4px}
+.lead{color:var(--mu);font-size:19px;max-width:620px}p.s{color:var(--mu);margin:8px 0 16px;max-width:640px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.box{border:1px solid var(--line);border-radius:14px;background:var(--soft);padding:22px;margin-top:20px}
+.lbl{font-size:13px;font-weight:700;color:var(--mu);margin-bottom:8px}
+.cp{position:relative}.cp pre,pre.c{background:var(--code);color:var(--codetx);border-radius:10px;padding:14px 76px 14px 16px;font:14px/1.6 var(--mono);overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+pre.c{padding-right:16px}.cp button{position:absolute;right:8px;top:8px;border:1px solid #2a4643;background:#16302d;color:#d8f3ef;border-radius:7px;padding:5px 11px;font:600 12px var(--sans);cursor:pointer}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 10px}.tab{border:1px solid var(--line);background:var(--bg);color:var(--mu);border-radius:99px;padding:6px 14px;font:600 13px var(--sans);cursor:pointer}
+.tab[aria-selected=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px;counter-reset:s}
+.step{border:1px solid var(--line);border-radius:14px;padding:20px;counter-increment:s}.step::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ac);color:#fff;font-weight:700;margin-bottom:10px}
+.step p{color:var(--mu);font-size:15px}
+code{font:.88em var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.lab{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}@media(max-width:760px){.lab{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;color:var(--mu);margin:0 0 4px}
+input[type=text],select,textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:9px 11px;background:var(--bg);color:var(--tx);font:14px var(--mono)}
+textarea{min-height:130px;resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chk{display:flex;gap:8px;align-items:center;font:14px var(--sans);color:var(--tx);margin:6px 0}
+.res{border-radius:12px;padding:16px;border:1px solid var(--line);background:var(--bg);min-height:130px}.res.bad{border-color:var(--er)}.res.good{border-color:var(--ok)}
+.res .v{font-weight:800;font-size:18px}.res.bad .v{color:var(--er)}.res.good .v{color:var(--ok)}.res ul{margin:8px 0 0 18px;font:14px var(--mono)}.res p{color:var(--mu);font-size:15px;margin-top:6px}
+.ex{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:18px}.ex .box{margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:20px}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:6px}.card .k{font-size:12px;font-weight:700;color:var(--ac2);text-transform:uppercase;letter-spacing:.06em}.card p{color:var(--mu);font-size:15px;flex:1}.card a{font-weight:600;text-decoration:none}
+details{border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:10px}summary{cursor:pointer;font-weight:600}details p{color:var(--mu);margin-top:8px}
+footer{border-top:1px solid var(--line);margin-top:70px;padding:34px 0;background:var(--soft)}footer .in{max-width:1120px;margin:auto;padding:0 20px;display:flex;gap:40px;flex-wrap:wrap;justify-content:space-between;font-size:15px;color:var(--mu)}
+footer h4{color:var(--tx);margin-bottom:6px;font-size:14px}footer a{display:block;color:var(--mu);text-decoration:none;padding:2px 0}footer a:hover{color:var(--ac)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="bar">
+<a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#f97316"/></linearGradient></defs><rect width="32" height="32" rx="8" fill="url(#g)"/><path d="M7 16.2 25 7l-5.2 18-4.1-6.3z" fill="#fff"/></svg>shipgo <small>Git without the footguns</small></a>
+<nav><a href="#setup">Get started</a><a href="#secrets">Examples</a><a href="#stories">Case studies</a><a href="#faq">FAQ</a><a class="gh btn" href="https://github.com/Shadoww47/shipgo">GitHub</a></nav>
+</div></header>
+<div class="wrap" id="top">
+<main id="main">
+<section class="hero">
+<div class="eyebrow">Free · open source · one bash script</div>
+<h1>Ship Git <em>without the footguns.</em></h1>
+<p class="lead">Ask your coding agent, or type it yourself. shipgo scans for secrets, protects <code>main</code>, backs up before every rewrite, and ships releases in one command.</p>
+<div class="cta"><a class="btn p" href="#setup">Get started</a><a class="btn" href="#secrets">See an example ↓</a></div>
+</section>
+
+<section id="setup"><h2>Set up shipgo</h2>
+<div class="box"><div class="lbl">Copy this into your coding agent</div>
+<div class="cp"><pre id="agent">Install shipgo with `curl -fsSL https://raw.githubusercontent.com/Shadoww47/shipgo/main/install.sh | bash`, then run `shipgo init --yes` and `shipgo doctor`. Show me what changed before you continue.</pre><button data-copy="agent">Copy</button></div>
+<div class="lbl" style="margin-top:18px">Or run this in your terminal</div>
+<div class="tabs" id="itabs" role="tablist"></div>
+<div class="cp"><pre id="icode"></pre><button data-copy="icode">Copy</button></div>
+<p class="s" id="inote" style="margin:12px 0 0"></p></div></section>
+
+<section id="how"><h2>How it works</h2>
+<p class="s">shipgo sits between you (or your agent) and Git. Every risky step passes a few checks first.</p>
+<div class="steps">
+<div class="step"><h3>You ask for a change</h3><p><code>shipgo commit</code>, <code>push</code>, <code>release</code>… or the same through your agent with <code>--json</code>.</p></div>
+<div class="step"><h3>shipgo checks first</h3><p>Secret scan, protected branches, identity and signing rules. A blocked step exits with code <code>3</code> and says why.</p></div>
+<div class="step"><h3>Git runs, with a net</h3><p>History rewrites save a backup first, so <code>undo</code>, <code>recover</code> and <code>restore</code> always have something to go back to.</p></div>
+</div></section>
+
+<section id="secrets"><div class="eyebrow">Example 01 · Secret scanner</div><h2>Would shipgo block this commit?</h2>
+<p class="s">Paste a file or pick a sample. This runs the same rules as <code>shipgo scan</code> (simplified for the browser) and never shows the secret itself.</p>
+<div class="row" id="samples"></div>
+<div class="lab"><div><label for="fname">File name</label><input type="text" id="fname" value="config/prod.env" spellcheck="false"><label for="fbody" style="margin-top:10px">Added lines</label><textarea id="fbody" spellcheck="false"></textarea></div>
+<div><label>shipgo scan says</label><div class="res" id="sres" aria-live="polite"></div></div></div></section>
+
+<section id="protect"><div class="eyebrow">Example 02 · Protected branches</div><h2>Why did <code>--yes</code> not unlock main?</h2>
+<p class="s">Choose an action and see what shipgo does. <code>--yes</code> answers prompts; only <code>--allow-protected</code> unlocks a protected branch.</p>
+<div class="lab"><div>
+<label for="act">Action</label><select id="act"><option value="push">push</option><option value="force">force push</option><option value="amend">amend</option><option value="del">delete remote branch</option></select>
+<label for="br" style="margin-top:10px">Branch</label><select id="br"><option value="main">main (protected)</option><option value="feat">feat/login</option></select>
+<label for="pp" style="margin-top:10px">PROTECT_PUSH setting</label><select id="pp"><option>confirm</option><option>block</option><option>allow</option></select>
+<div class="chk"><input type="checkbox" id="fy"><label for="fy" style="margin:0">--yes</label></div>
+<div class="chk"><input type="checkbox" id="fa"><label for="fa" style="margin:0">--allow-protected</label></div>
+<div class="chk"><input type="checkbox" id="ft" checked><label for="ft" style="margin:0">Running in a terminal (not CI or an agent)</label></div></div>
+<div><label>shipgo does</label><div class="res" id="pres" aria-live="polite"></div></div></div></section>
+
+<section id="ask"><h2>Ask your agent the same thing</h2>
+<div class="ex"><div class="box"><div class="lbl">Example prompt</div><div class="cp"><pre id="p1">Use shipgo to commit my staged changes and push. If anything is blocked, tell me why and do not override it.</pre><button data-copy="p1">Copy</button></div></div>
+<div class="box"><div class="lbl">What the agent sees (--json)</div><pre class="c">{"ok":false,"error":"secret_scan",
+ "code":3,"findings":
+ ["config/prod.env:3 (looks like a credential)"]}</pre><p class="s" style="margin:10px 0 0;font-size:15px">Exit code <code>3</code> means a safety rule fired, so the agent reports it instead of retrying with <code>--no-scan</code>.</p></div></div></section>
+
+<section id="stories"><h2>Case studies</h2><p class="s">Real situations, with the exact commands.</p>
+<div class="cards">
+<div class="card"><div class="k">Leaked key</div><h3>A production key almost shipped</h3><p>The scan blocks the commit with file and line. You remove it and rotate the key before anything leaves your machine.</p><a href="https://github.com/Shadoww47/shipgo/blob/main/SECURITY.md">How the scanner works →</a></div>
+<div class="card"><div class="k">Recovery</div><h3>A rebase went wrong</h3><p><code>shipgo conflicts</code> guides the fix; if you want out, <code>--abort</code>. <code>shipgo backups</code> restores the state before it started.</p><a href="https://github.com/Shadoww47/shipgo/blob/main/docs/manual.md">Read the manual →</a></div>
+<div class="card"><div class="k">Release</div><h3>Ship v1.2.0 in one command</h3><p><code>shipgo release auto</code> picks the version, writes the changelog, tags, pushes and publishes the GitHub release.</p><a href="https://github.com/Shadoww47/shipgo/blob/main/docs/releasing.md">See the release guide →</a></div>
+</div></section>
+
+<section id="paths"><h2>Choose your workflow</h2>
+<div class="cards">
+<div class="card"><h3>Just me</h3><p>Run <code>shipgo init</code>, then <code>start</code>, <code>commit</code>, <code>push</code>. Add <code>shipgo dash</code> when you want the big picture.</p><a href="https://github.com/Shadoww47/shipgo/blob/main/docs/manual.md">Manual →</a></div>
+<div class="card"><h3>My team</h3><p>An enforced policy file, an audit log, the PR guard GitHub Action, and Conventional Commit checks.</p><a href="https://github.com/Shadoww47/shipgo/blob/main/docs/configuration.md">Configuration →</a></div>
+<div class="card"><h3>Agents and CI</h3><p><code>--json</code>, <code>--dry-run</code> on every write, stable exit codes, and <code>PROTECT_PUSH=block</code>.</p><a href="https://github.com/Shadoww47/shipgo/blob/main/docs/agent-workflows.md">Agent guide →</a></div>
+</div></section>
+
+<section id="faq"><h2>Any questions?</h2>
+<details><summary>Does it work on Windows?</summary><p>Yes. <code>shipgo.ps1</code> and <code>shipgo.bat</code> run the same script through Git for Windows, so every command behaves the same.</p></details>
+<details><summary>Can it undo a mistake?</summary><p>Mostly. <code>undo</code>, <code>amend</code>, <code>force</code>, <code>sync</code> and <code>rebase</code> save a backup ref first. <code>shipgo backups</code> lists them and <code>restore</code> brings one back on a new branch.</p></details>
+<details><summary>Is it a security boundary?</summary><p>No. It is a guardrail for honest users and agents. Keep server-side branch protection and secret scanning on. The threat model and a 10-item security review are in <a href="https://github.com/Shadoww47/shipgo/blob/main/SECURITY.md">SECURITY.md</a>.</p></details>
+<details><summary>What does the scanner miss?</summary><p>It recognises known token formats, <code>key=value</code> shapes, sensitive file names and high-entropy strings. It can miss secrets in other shapes, and it can flag harmless ones; mark those with <code>shipgo:allow</code>.</p></details>
+<details><summary>How do I update it?</summary><p><code>shipgo upgrade</code>, or your package manager (Homebrew, Scoop, npm).</p></details></section>
+</main>
+<aside class="toc" aria-label="On this page"><b>On this page</b><a href="#setup">Set up shipgo</a><a href="#how">How it works</a><a href="#secrets">Secret scanner</a><a href="#protect">Protected branches</a><a href="#ask">Ask your agent</a><a href="#stories">Case studies</a><a href="#paths">Your workflow</a><a href="#faq">FAQ</a></aside>
+</div>
+<footer><div class="in"><div><b style="color:var(--tx)">shipgo</b><br>Git without the footguns. Free and open source for macOS, Linux and Windows.</div>
+<div><h4>Product</h4><a href="#setup">Get started</a><a href="https://github.com/Shadoww47/shipgo/blob/main/docs/commands.md">Commands</a><a href="https://github.com/Shadoww47/shipgo/blob/main/CHANGELOG.md">Changelog</a></div>
+<div><h4>Community</h4><a href="https://github.com/Shadoww47/shipgo">GitHub</a><a href="https://github.com/Shadoww47/shipgo/issues">Issues</a><a href="https://github.com/Shadoww47/shipgo/blob/main/CONTRIBUTING.md">Contributing</a></div>
+<div><h4>Legal</h4><a href="https://github.com/Shadoww47/shipgo/blob/main/LICENSE">MIT license</a><a href="https://github.com/Shadoww47/shipgo/blob/main/SECURITY.md">Security</a></div></div></footer>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+/* copy buttons */
+document.querySelectorAll("[data-copy]").forEach(function(b){b.onclick=function(){var t=$(b.dataset.copy).textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent="Copied ✓"},function(){var r=document.createRange();r.selectNodeContents($(b.dataset.copy));var s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent="Press Ctrl+C"});setTimeout(function(){b.textContent="Copy"},1800)}});
+/* install picker */
+var I=[["macOS / Linux","curl -fsSL https://raw.githubusercontent.com/Shadoww47/shipgo/main/install.sh | bash","Installs the script, bash completion and the man page. Then run: shipgo init"],
+["Homebrew","brew install Shadoww47/tap/shipgo","Needs the tap to be published. Then run: shipgo init"],
+["npm","npm i -g shipgo-cli","Needs bash (on Windows: Git for Windows). Then run: shipgo init"],
+["Windows","scoop bucket add shipgo https://github.com/Shadoww47/scoop-bucket\nscoop install shipgo","shipgo runs through Git for Windows. Or clone the repo and run shipgo.bat."]];
+var box=$("itabs");I.forEach(function(x,i){var b=document.createElement("button");b.className="tab";b.setAttribute("role","tab");b.textContent=x[0];b.onclick=function(){pick(i)};box.appendChild(b)});
+function pick(i){Array.prototype.forEach.call(box.children,function(c,j){c.setAttribute("aria-selected",j===i)});$("icode").textContent=I[i][1];$("inote").textContent=I[i][2]}
+pick(/Windows/i.test(navigator.userAgent)?3:0);
+/* secret scanner demo (simplified port of the CLI rules) */
+var PAT=[/AKIA[0-9A-Z]{16}/,/-----BEGIN [A-Z ]*PRIVATE KEY-----/,/gh[pousr]_[A-Za-z0-9]{36,}/,/xox[baprs]-[A-Za-z0-9-]{10,}/,/AIza[0-9A-Za-z_-]{35}/,/sk_live_[0-9A-Za-z]{20,}/,/(api[_-]?key|secret|token|passw(or)?d)["' ]*[:=]["' ]*[A-Za-z0-9\/+_-]{16,}/i];
+var RISKY=/(^|\/)(\.env(\..+)?|id_rsa|id_ed25519|id_ecdsa|[^\/]*\.pem|[^\/]*\.p12|[^\/]*\.pfx|credentials\.json|\.netrc)$/,SAFE=/\.(example|sample|template|dist)$/;
+function H(t){var c={},n=t.length,h=0;for(var i=0;i<n;i++)c[t[i]]=(c[t[i]]||0)+1;for(var k in c){var p=c[k]/n;h-=p*Math.log2(p)}return h}
+function entropy(l){var re=/(["'=:]\s*["']?)([A-Za-z0-9+\/_-]{32,})/g,m;while((m=re.exec(l))){var t=m[2];if(/^\/|^sha(256|384|512)-/.test(t))continue;var cl=(/[a-z]/.test(t)?1:0)+(/[A-Z]/.test(t)?1:0)+(/[0-9]/.test(t)?1:0);if(cl>=3&&H(t)>=4.5)return true}return false}
+function scan(){var f=$("fname").value.trim(),lines=$("fbody").value.split("\n"),out=[],skip=/(lock|\.lock|-lock\.json|\.sum|\.min\.js|\.svg|\.map)$/.test(f);
+ if(RISKY.test(f)&&!SAFE.test(f))out.push(f+" (sensitive filename)");
+ lines.forEach(function(l,i){if(/shipgo:allow/.test(l))return;if(PAT.some(function(r){return r.test(l)}))out.push(f+":"+(i+1)+" (looks like a credential)");else if(!skip&&entropy(l))out.push(f+":"+(i+1)+" (high-entropy string)")});
+ var r=$("sres");r.textContent="";var v=document.createElement("div");v.className="v";
+ if(out.length){r.className="res bad";v.textContent="Blocked · exit code 3";r.appendChild(v);var ul=document.createElement("ul");out.forEach(function(x){var li=document.createElement("li");li.textContent=x;ul.appendChild(li)});r.appendChild(ul);var p=document.createElement("p");p.textContent="Remove the secret (and rotate it), or add shipgo:allow to the line if it is a false positive.";r.appendChild(p)}
+ else{r.className="res good";v.textContent="Clean · exit code 0";r.appendChild(v);var p2=document.createElement("p");p2.textContent="No credential patterns, sensitive filenames or high-entropy strings found.";r.appendChild(p2)}}
+var SM=[["AWS key","config/prod.env","# production\nAWS_ACCESS_KEY_ID=AKIAABCDEFGHIJKLMNOP\nREGION=eu-west-1"],["Random token","src/client.js","const client = 'aZ3x9Qm7Lp2Vw8Rt5Yc1Nb6Hd4Jf0KsXe7Uo2WqRtYu';"],["Looks fine","src/build.js","// built from commit 3b18e512dba79e4c8300dd08aeb37f8e728b8dad\nexport const id = '123e4567-e89b-12d3-a456-426614174000';"],["Safe example file",".env.example","API_URL=https://example.com\nAPI_KEY="]];
+SM.forEach(function(s,i){var b=document.createElement("button");b.className="tab";b.textContent=s[0];b.onclick=function(){$("fname").value=s[1];$("fbody").value=s[2];scan()};$("samples").appendChild(b)});
+$("fname").oninput=$("fbody").oninput=scan;$("fname").value=SM[0][1];$("fbody").value=SM[0][2];scan();
+/* protected branch simulator (mirrors guard_protected / guard_hard) */
+function sim(){var a=$("act").value,prot=$("br").value==="main",pp=$("pp").value,y=$("fy").checked,al=$("fa").checked,tty=$("ft").checked,r=$("pres"),v,why,ok=true,code=0,hard=a!=="push";
+ var name={push:"push",force:"force push",amend:"amend",del:"remote delete"}[a];
+ if(!prot){v="Runs · exit code 0";why="feat/login isn't protected. shipgo scans the outgoing commits for secrets, then runs the command"+(hard?" (after saving a backup)":"")+"."}
+ else if(al||(!hard&&pp==="allow")){v="Runs with a warning · exit code 0";why=al?"--allow-protected is explicit intent, so shipgo proceeds (still scanned, still backed up).":"PROTECT_PUSH=allow lets pushes to protected branches through."}
+ else if(hard){ok=false;code=3;v="Blocked · exit code 3";why="A "+name+" on a protected branch is never allowed without --allow-protected. --yes only answers prompts."}
+ else if(pp==="block"){ok=false;code=3;v="Blocked · exit code 3";why="PROTECT_PUSH=block refuses every push to a protected branch. Use a feature branch: shipgo start <name>."}
+ else if(tty&&!y){v="Asks you to confirm";why="Interactive terminal and no --yes: shipgo asks \u201cmain is a protected branch. push anyway?\u201d and proceeds only if you answer y."}
+ else{ok=false;code=3;v="Blocked · exit code 3";why=(y?"--yes does not unlock protected branches.":"There is no terminal to ask in (CI or an agent).")+" Re-run with --allow-protected if you mean it."}
+ r.className="res "+(code?"bad":(v[0]==="A"?"":"good"));r.textContent="";var d=document.createElement("div");d.className="v";d.textContent=v;var p=document.createElement("p");p.textContent=why;r.appendChild(d);r.appendChild(p)}
+["act","br","pp","fy","fa","ft"].forEach(function(i){$(i).onchange=sim});sim();
+/* on-this-page highlight */
+var links=document.querySelectorAll(".toc a");if("IntersectionObserver" in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){links.forEach(function(a){a.classList.toggle("on",a.getAttribute("href")==="#"+e.target.id)})}})},{rootMargin:"-30% 0px -60% 0px"});document.querySelectorAll("main section[id]").forEach(function(s){io.observe(s)})}
+})();
+</script>
+</body>
+</html>

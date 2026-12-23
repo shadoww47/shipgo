@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ShipGo" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/brand</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+    <style name="Theme.ShipGo.Translucent" parent="Theme.ShipGo">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <!-- "Friendly" style: rounder cards, dialogs and sheets, bigger touch targets. -->
+    <style name="Theme.ShipGo.Friendly" parent="Theme.ShipGo">
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.ShipGo.Round</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.ShipGo.Round</item>
+        <item name="materialButtonStyle">@style/Widget.ShipGo.Button.Friendly</item>
+    </style>
+    <style name="ShapeAppearance.ShipGo.Round" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">24dp</item>
+    </style>
+    <style name="Widget.ShipGo.Button.Friendly" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

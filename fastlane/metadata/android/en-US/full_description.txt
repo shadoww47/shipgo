@@ -1,0 +1,15 @@
+ShipGo is a front end for the open-source ShipGo Git tool, which runs inside Termux on your Android phone.
+
+<b>Push anything, safely</b>
+Pick files, a folder or a ZIP, choose a new or existing repository on GitHub, GitLab or Bitbucket, public or private, set the branch and commit message, and add a README, .gitignore or MIT licence. Every upload is scanned for secrets before it leaves your phone, and pushes are never forced.
+
+<b>Everything ShipGo can do, as buttons</b>
+Commit, push, sync, undo, recover, backups, pull requests, checks, merge, releases, stale-branch cleanup and more, with live terminal output.
+
+<b>Sign in your way</b>
+GitHub web login (PKCE), device code, personal access token or the GitHub CLI. GitLab and Bitbucket tokens. SSH key creation.
+
+<b>Private by design</b>
+No ads, no analytics, no tracking, no cloud sync. Tokens are encrypted with the Android Keystore. Optional biometric lock, optional notifications and a home-screen widget.
+
+<b>Requires Termux</b> (from F-Droid or GitHub). Follow the four setup steps in Settings the first time.
