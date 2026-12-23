@@ -26,6 +26,7 @@ check() { # name expected_code cmd...
   else
     FAIL=$((FAIL + 1))
     echo "  FAIL $name (exit $rc, wanted $want)"
+    # shellcheck disable=SC2001
     echo "$out" | sed 's/^/       | /'
   fi
   LAST="$out"
@@ -37,6 +38,7 @@ has() { # name needle
   else
     FAIL=$((FAIL + 1))
     echo "  FAIL $1 (missing: $2)"
+    # shellcheck disable=SC2001
     echo "$LAST" | sed 's/^/       | /'
   fi
 }

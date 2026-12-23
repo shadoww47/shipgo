@@ -53,7 +53,7 @@ public class ProjectsFragment extends Fragment {
         v.findViewById(R.id.proj_import).setOnClickListener(b ->
                 picker.launch(new String[] {"application/zip", "application/x-zip-compressed", "application/octet-stream"}));
         v.findViewById(R.id.proj_push).setOnClickListener(b -> startActivity(new Intent(requireContext(), PushActivity.class)));
-        v.findViewById(R.id.proj_clone).setOnClickListener(b -> clone());
+        v.findViewById(R.id.proj_clone).setOnClickListener(b -> cloneRepo());
         v.findViewById(R.id.proj_scan).setOnClickListener(b -> scanTermux());
         return v;
     }
@@ -229,7 +229,7 @@ public class ProjectsFragment extends Fragment {
         });
     }
 
-    private void clone() {
+    private void cloneRepo() {
         final Context c = requireContext();
         Dialogs.input(c, getString(R.string.clone), "https://github.com/owner/repo.git", false, false, url -> {
             if (!Util.isSafeRemoteUrl(url)) { Util.toast(c, getString(R.string.err_bad_url)); return; }

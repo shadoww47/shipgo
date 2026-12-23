@@ -20,7 +20,7 @@ jobs:
           mkdir -p dist
           cp shipgo.sh shipgo.ps1 shipgo.bat shipgo-completion.bash install.sh dist/
           cp man/shipgo.1 dist/
-          ./scripts/dist-manifests.sh dist SHA256SUMS
+          bash ./scripts/dist-manifests.sh dist SHA256SUMS
       - name: Upload assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

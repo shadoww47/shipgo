@@ -213,6 +213,7 @@ is_protected() { # supports globs such as release/*
   local p rc=1
   set -f
   for p in $PROTECTED_BRANCHES; do
+    # shellcheck disable=SC2254
     case "$1" in $p) rc=0; break ;; esac
   done
   set +f
@@ -763,7 +764,7 @@ infer_summary() {
     f=$(basename "$f")
     case "$st" in A) echo "add $f" ;; D) echo "remove $f" ;; R) echo "rename $f" ;; *) echo "update $f" ;; esac
   else
-    if [ -z "$(git diff --cached --name-status | grep -v '^A')" ]; then echo "add $n files"; else echo "update $n files"; fi
+    if ! git diff --cached --name-status | grep -qv '^A'; then echo "add $n files"; else echo "update $n files"; fi
   fi
 }
 cmd_commit() {
@@ -1143,7 +1144,9 @@ cmd_release() {
     }
     if [ "$DRY" = 1 ]; then info "[dry-run] would add $tag to $CHANGELOG_FILE and commit"; else
       update_changelog "$CHANGELOG_FILE" "$tag" "$tmp"
-      git add -- "$CHANGELOG_FILE" && git commit -q -m "chore(release): $tag" || die "could not commit $CHANGELOG_FILE"
+      if ! { git add -- "$CHANGELOG_FILE" && git commit -q -m "chore(release): $tag"; }; then
+        die "could not commit $CHANGELOG_FILE"
+      fi
       if [ -n "$u" ]; then run git push || die "could not push the changelog commit"; fi
       ok "Updated $CHANGELOG_FILE"
     fi
@@ -1653,7 +1656,9 @@ cmd_conflicts() {
       f="${2:-}"
       [ -n "$f" ] || usage_err "Usage: shipgo conflicts $act <file>"
       [ "$st" = none ] && die "No rebase/merge in progress."
-      run git checkout "$act" -- "$f" && run git add -- "$f" || die "could not resolve $f"
+      if ! { run git checkout "$act" -- "$f" && run git add -- "$f"; }; then
+        die "could not resolve $f"
+      fi
       ok "Resolved $f with $act."
       [ "$st" = rebase ] && info "During a rebase, --ours = the branch you rebase ONTO, --theirs = YOUR commit."
       return 0
@@ -1739,7 +1744,10 @@ identity_problems() { # prints one problem per line
   [ -n "$e" ] || echo "user.email is not set (git config --global user.email you@example.com)"
   if [ -n "$e" ] && [ -n "$ALLOWED_EMAILS" ]; then
     set -f
-    for pat in $ALLOWED_EMAILS; do case "$e" in $pat) okmail=1 ;; esac; done
+    for pat in $ALLOWED_EMAILS; do
+      # shellcheck disable=SC2254
+      case "$e" in $pat) okmail=1 ;; esac
+    done
     set +f
     [ "$okmail" = 1 ] || echo "email '$e' is not allowed here (ALLOWED_EMAILS: $ALLOWED_EMAILS)"
   fi
@@ -2029,6 +2037,7 @@ cmd_hooks() {
           fi
         fi
         if [ "$DRY" = 1 ]; then info "[dry-run] would write $f"; else
+          # shellcheck disable=SC2016
           printf '#!/bin/sh\n# shipgo-managed hook — remove with: shipgo hooks uninstall\nSG=%q\nif [ -f "$SG" ]; then exec bash "$SG" _hook %s "$@"; fi\nSG=$(command -v shipgo) || exit 0\nexec "$SG" _hook %s "$@"\n' "$SELF" "$h" "$h" >"$f"
           chmod +x "$f"
           ok "Installed $h"

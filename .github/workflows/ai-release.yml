@@ -23,8 +23,6 @@ jobs:
       - name: Semantic release
         id: semantic
         uses: cycjimmy/semantic-release-action@v4
-        with:
-          skip_npm_plugin: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
