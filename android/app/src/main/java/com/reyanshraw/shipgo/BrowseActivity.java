@@ -153,11 +153,20 @@ abstract class BrowseActivity extends AppCompatActivity implements TermuxPermiss
     protected void clearList() { list.removeAllViews(); }
 
     protected void addRow(String title, String sub, View.OnClickListener l) {
+        addRow(0, title, sub, l);
+    }
+
+    protected void addRow(int icon, String title, String sub, View.OnClickListener l) {
         View r = getLayoutInflater().inflate(R.layout.item_row, list, false);
         ((TextView) r.findViewById(R.id.row_title)).setText(title);
         TextView s = r.findViewById(R.id.row_sub);
         if (sub == null || sub.isEmpty()) s.setVisibility(View.GONE);
         else s.setText(sub);
+        if (icon != 0) {
+            android.widget.ImageView iv = r.findViewById(R.id.row_icon);
+            iv.setImageResource(icon);
+            iv.setVisibility(View.VISIBLE);
+        }
         r.setOnClickListener(l);
         list.addView(r);
     }

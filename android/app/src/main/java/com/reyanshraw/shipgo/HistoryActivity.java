@@ -21,7 +21,7 @@ public class HistoryActivity extends BrowseActivity {
                 String[] f = line.split(US, 4);
                 if (f.length < 4) continue;
                 final String hash = f[0];
-                addRow(f[3], hash + " · " + f[1] + " · " + f[2], v -> menu(hash, f[3]));
+                addRow(R.drawable.ic_commit, f[3], hash + " · " + f[1] + " · " + f[2], v -> menu(hash, f[3]));
             }
             if (list.getChildCount() == 0) addNote(getString(R.string.no_commits));
         });

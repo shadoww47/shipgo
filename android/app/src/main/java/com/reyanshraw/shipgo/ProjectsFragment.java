@@ -79,6 +79,9 @@ public class ProjectsFragment extends Fragment {
         LayoutInflater inf = LayoutInflater.from(requireContext());
         for (final String n : names) {
             View r = inf.inflate(R.layout.item_row, list, false);
+            android.widget.ImageView iv = r.findViewById(R.id.row_icon);
+            iv.setImageResource(R.drawable.ic_folder_o);
+            iv.setVisibility(View.VISIBLE);
             ((TextView) r.findViewById(R.id.row_title)).setText(n.equals(prefs.currentProject()) ? n + "  \u2713" : n);
             ((TextView) r.findViewById(R.id.row_sub)).setText("~/projects/" + n);
             r.setOnClickListener(x -> projectMenu(n));

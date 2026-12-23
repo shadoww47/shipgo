@@ -154,6 +154,9 @@ final class AccountExtras {
 
     private static void row(LayoutInflater inf, LinearLayout list, String title, String sub, View.OnClickListener l) {
         View r = inf.inflate(R.layout.item_row, list, false);
+        android.widget.ImageView iv = r.findViewById(R.id.row_icon);
+        iv.setImageResource(R.drawable.ic_key);
+        iv.setVisibility(View.VISIBLE);
         ((TextView) r.findViewById(R.id.row_title)).setText(title);
         ((TextView) r.findViewById(R.id.row_sub)).setText(sub);
         r.setOnClickListener(l);

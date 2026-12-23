@@ -103,10 +103,50 @@ public class ActionsFragment extends Fragment {
         View r = inf.inflate(R.layout.item_row, list, false);
         ((TextView) r.findViewById(R.id.row_title)).setText(title);
         ((TextView) r.findViewById(R.id.row_sub)).setText(sub);
+        setIcon(r, title == R.string.explore_history ? R.drawable.ic_history
+                : title == R.string.explore_branches ? R.drawable.ic_branch
+                : title == R.string.explore_issues ? R.drawable.ic_issue : R.drawable.ic_edit);
         r.setOnClickListener(x -> {
             if (Run.hasProject(this)) startActivity(new android.content.Intent(requireContext(), target));
         });
         list.addView(r);
+    }
+
+    private static void setIcon(View row, int res) {
+        android.widget.ImageView iv = row.findViewById(R.id.row_icon);
+        iv.setImageResource(res);
+        iv.setVisibility(View.VISIBLE);
+    }
+
+    private static int iconFor(String[] base) {
+        String c = "";
+        for (String s : base) if (!s.startsWith("-") && !s.matches("[0-9]+")) { c = s; break; }
+        switch (c) {
+            case "status": return R.drawable.ic_status;
+            case "commit": return R.drawable.ic_commit;
+            case "push": return R.drawable.ic_push;
+            case "sync": return R.drawable.ic_sync;
+            case "start": return R.drawable.ic_branch;
+            case "pull": return R.drawable.ic_pull;
+            case "log": return R.drawable.ic_log;
+            case "scan": return R.drawable.ic_scan;
+            case "undo": return R.drawable.ic_undo;
+            case "recover": return R.drawable.ic_recover;
+            case "backups": case "restore": return R.drawable.ic_backup;
+            case "force": return R.drawable.ic_force;
+            case "hooks": return R.drawable.ic_hook;
+            case "pr": case "draft-pr": case "mr": return R.drawable.ic_pr;
+            case "checks": return R.drawable.ic_checks;
+            case "merge": case "conflicts": return R.drawable.ic_merge;
+            case "rebase": return R.drawable.ic_rebase;
+            case "stale": return R.drawable.ic_stale;
+            case "next-version": return R.drawable.ic_tag;
+            case "changelog": return R.drawable.ic_changelog;
+            case "release": return R.drawable.ic_release;
+            case "doctor": return R.drawable.ic_doctor;
+            case "whoami": return R.drawable.ic_user;
+            default: return R.drawable.ic_version;
+        }
     }
 
     private void header(LayoutInflater inf, LinearLayout list, int title) {
@@ -119,6 +159,7 @@ public class ActionsFragment extends Fragment {
         View r = inf.inflate(R.layout.item_row, list, false);
         ((TextView) r.findViewById(R.id.row_title)).setText(a.title);
         ((TextView) r.findViewById(R.id.row_sub)).setText(a.subtitle);
+        setIcon(r, iconFor(a.base));
         r.setOnClickListener(x -> start(a));
         list.addView(r);
     }

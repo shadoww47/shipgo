@@ -22,7 +22,7 @@ public class BranchesActivity extends BrowseActivity {
                 final boolean current = f[0].trim().equals("*");
                 final String name = f[1];
                 String sub = (f[2].isEmpty() ? getString(R.string.b_no_upstream) : f[2]) + " · " + f[3];
-                addRow((current ? "\u25CF " : "") + name, sub, v -> menu(name, current));
+                addRow(current ? R.drawable.ic_check : R.drawable.ic_branch, name, sub, v -> menu(name, current));
             }
             if (list.getChildCount() == 0) addNote(getString(R.string.no_commits));
         });

@@ -48,9 +48,9 @@ public class FilesActivity extends BrowseActivity {
                     if (n.isEmpty()) continue;
                     if (n.endsWith("/")) {
                         final String dir = n.substring(0, n.length() - 1);
-                        addRow("\uD83D\uDCC1 " + dir, null, v -> { rel = rel.isEmpty() ? dir : rel + "/" + dir; load(); });
+                        addRow(R.drawable.ic_folder_o, dir, null, v -> { rel = rel.isEmpty() ? dir : rel + "/" + dir; load(); });
                     } else {
-                        addRow(n, null, v -> openFile(rel.isEmpty() ? n : rel + "/" + n, false));
+                        addRow(R.drawable.ic_file, n, null, v -> openFile(rel.isEmpty() ? n : rel + "/" + n, false));
                     }
                 }
                 if (list.getChildCount() == 0) addNote(getString(R.string.f_empty));

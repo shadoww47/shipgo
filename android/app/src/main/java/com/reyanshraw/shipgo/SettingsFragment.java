@@ -282,11 +282,34 @@ public class SettingsFragment extends Fragment {
     }
 
     private void row(int title, int sub, View.OnClickListener l) {
-        row(getString(title), getString(sub), l);
+        row(iconFor(title), getString(title), getString(sub), l);
+    }
+
+    private static int iconFor(int t) {
+        if (t == R.string.legal_privacy || t == R.string.legal_security) return R.drawable.ic_shield;
+        if (t == R.string.legal_terms || t == R.string.legal_disclaimer) return R.drawable.ic_file;
+        if (t == R.string.set_export) return R.drawable.ic_export;
+        if (t == R.string.set_import) return R.drawable.ic_import;
+        if (t == R.string.set_delete_all) return R.drawable.ic_trash;
+        if (t == R.string.set_update) return R.drawable.ic_sync;
+        if (t == R.string.set_oauth_help) return R.drawable.ic_link;
+        if (t == R.string.set_share_crash) return R.drawable.ic_open;
+        if (t == R.string.set_step1 || t == R.string.set_step2 || t == R.string.set_step4) return R.drawable.ic_terminal;
+        if (t == R.string.set_step3) return R.drawable.ic_import;
+        return R.drawable.ic_info;
     }
 
     private void row(String title, String sub, View.OnClickListener l) {
+        row(0, title, sub, l);
+    }
+
+    private void row(int icon, String title, String sub, View.OnClickListener l) {
         View r = inflater.inflate(R.layout.item_row, list, false);
+        if (icon != 0) {
+            android.widget.ImageView iv = r.findViewById(R.id.row_icon);
+            iv.setImageResource(icon);
+            iv.setVisibility(View.VISIBLE);
+        }
         ((TextView) r.findViewById(R.id.row_title)).setText(title);
         ((TextView) r.findViewById(R.id.row_sub)).setText(sub);
         r.setOnClickListener(l);

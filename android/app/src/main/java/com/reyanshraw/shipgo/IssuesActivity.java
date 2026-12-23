@@ -28,7 +28,7 @@ public class IssuesActivity extends BrowseActivity {
                 String[] f = line.split("\t", 3);
                 if (f.length < 3 || !f[0].matches("[0-9]+")) continue;
                 final String num = f[0];
-                addRow("#" + num + "  " + f[1], f[2], v -> menu(num, f[1]));
+                addRow(prs ? R.drawable.ic_pr : R.drawable.ic_issue, "#" + num + "  " + f[1], f[2], v -> menu(num, f[1]));
             }
             if (list.getChildCount() == 0) addNote(getString(prs ? R.string.i_no_prs : R.string.i_no_issues));
         });

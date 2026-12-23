@@ -7,8 +7,8 @@
     <!-- Paper-plane / ship mark -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M30,74 L78,34 L66,78 L54,64 L46,72 L44,60 Z" />
+        android:pathData="M31.6,51.76 L76.4,32.16 L65.2,75.84 L53.44,64.08 L46.16,73.04 L43.36,60.16 Z" />
     <path
         android:fillColor="#B7F0D6"
-        android:pathData="M44,60 L78,34 L54,64 Z" />
+        android:pathData="M43.36,60.16 L76.4,32.16 L53.44,64.08 Z" />
 </vector>
