@@ -83,7 +83,11 @@ android {
     }
 }
 
-tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+tasks.matching {
+    (it.name.startsWith('merge') && it.name.endsWith('Assets')) ||
+    it.name.contains('Lint') ||
+    it.name.startsWith('lint')
+}.configureEach {
     dependsOn 'copyShipgoScript'
 }
 
